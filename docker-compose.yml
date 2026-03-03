@@ -7,14 +7,17 @@ services:
       dockerfile: Dockerfile
     container_name: qqbot-webapi
     restart: unless-stopped
-    ports:
-      - "8002:8002"
+    # 不暴露端口，通过 nginx 反向代理访问
+    # ports:
+    #   - "8002:8002"
     environment:
+      # 环境配置
+      - ENV_NAME=${ENV_NAME:-production}
       # QQ Bot 配置（通过环境变量传入）
       - QQBOT_APP_ID=${QQBOT_APP_ID}
       - QQBOT_APP_SECRET=${QQBOT_APP_SECRET}
       - QQBOT_TOKEN=${QQBOT_TOKEN:-}
-      # 服务配置
+      # 服务配置（监听所有接口，由 docker 内部网络访问）
       - SERVER_HOST=0.0.0.0
       - SERVER_PORT=8002
       - DEBUG=${DEBUG:-false}
@@ -24,10 +27,10 @@ services:
     volumes:
       # 持久化日志
       - ./logs:/app/logs
-      # 开发模式下挂载代码（生产环境请移除）
-      # - ./app:/app/app:ro
+      # 敏感词库（可选）
+      - ./data:/app/data:ro
     healthcheck:
-      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8002/api/health')"]
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8002/api/health')"]
       interval: 30s
       timeout: 10s
       retries: 3

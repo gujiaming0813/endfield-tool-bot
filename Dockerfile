@@ -51,12 +51,12 @@ RUN mkdir -p /app/logs && chown -R appuser:appgroup /app/logs
 # 切换到非 root 用户
 USER appuser
 
-# 暴露端口
-EXPOSE 8002
+# 注意：此服务为内网服务，通过 nginx 反向代理访问
+# 不使用 EXPOSE 暴露端口，由 docker-compose 或 k8s 内部网络访问
 
-# 健康检查
+# 健康检查（容器内部检查）
 HEALTHCHECK --interval=30s --timeout=10s --start-period=5s --retries=3 \
-    CMD python -c "import urllib.request; urllib.request.urlopen('http://localhost:8002/api/health')" || exit 1
+    CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8002/api/health')" || exit 1
 
-# 启动命令
+# 启动命令（监听所有接口，由 docker 内部网络访问，nginx 代理）
 CMD ["python", "-m", "uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8002"]
