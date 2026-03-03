@@ -5,8 +5,12 @@ FROM python:3.11-slim AS builder
 WORKDIR /app
 
 # 安装构建依赖
-RUN apt-get update && apt-get install -y --no-install-recommends \
-    build-essential \
+# 替换为阿里云镜像源 (兼容 Debian 11/12 的不同源配置格式)
+RUN sed -i 's/deb.debian.org/mirrors.aliyun.com/g' /etc/apt/sources.list 2>/dev/null || true \
+    && sed -i 's/security.debian.org/mirrors.aliyun.com/g' /etc/apt/sources.list 2>/dev/null || true \
+    && sed -i 's/deb.debian.org/mirrors.aliyun.com/g' /etc/apt/sources.list.d/debian.sources 2>/dev/null || true \
+    && apt-get update && apt-get install -y --no-install-recommends \
+       build-essential \
     && rm -rf /var/lib/apt/lists/*
 
 # 复制依赖文件
