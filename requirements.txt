@@ -1,0 +1,21 @@
+# Web 框架
+fastapi==0.115.6
+uvicorn[standard]==0.34.0
+
+# 签名验证
+pynacl==1.5.0
+
+# 配置管理
+pydantic==2.10.4
+pydantic-settings==2.7.0
+python-dotenv==1.0.1
+
+# HTTP 客户端
+httpx==0.28.1
+aiohttp==3.11.11
+
+# 日志
+loguru==0.7.3
+
+# 工具类
+orjson==3.10.12
